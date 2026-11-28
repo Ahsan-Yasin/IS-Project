@@ -65,6 +65,7 @@ th { background: #f0f4f0; color: var(--muted); font-weight: 650; font-size: .87r
 td { font-size: .94rem; }
 .file-link { font-weight: 650; overflow-wrap: anywhere; }
 small { display: block; color: var(--muted); font-size: .84rem; }
+.mobile-facts { display: none; }
 .muted, dt { color: var(--muted); }
 .numeric { white-space: nowrap; font-variant-numeric: tabular-nums; }
 .chip { display: inline-flex; align-items: center; background: #ecf0ed; border-radius: 100px; padding: .15rem .6rem; font-size: .86rem; font-weight: 650; width: max-content; }
@@ -101,10 +102,16 @@ input[type=file]::file-selector-button { font: inherit; border: 1px solid var(--
   .shell { width: calc(100% - 2rem); }
   .bar { flex-wrap: wrap; gap: .35rem 1rem; padding-block: .65rem; }
   .bar nav { order: 3; width: 100%; gap: 1rem; }
-  .library-layout, .document-layout, .auth-layout { grid-template-columns: 1fr; }
+  .library-layout, .document-layout, .auth-layout { grid-template-columns: minmax(0, 1fr); }
   .auth-layout { gap: 1.5rem; margin-block: 1rem; }
   .auth-intro { padding: 0; }
   .panel, .panel-head { padding: 1rem; }
   .table-panel { padding: 0; }
   .content { padding-top: 1.5rem; }
+}
+
+@media (max-width: 520px) {
+  .library-table .desktop-column, .desktop-facts { display: none; }
+  .mobile-facts { display: block; }
+  .library-table th:first-child { width: 72%; }
 }

@@ -13,16 +13,17 @@
     </div>
     {% if documents %}
     <div class="table-scroll" tabindex="0" aria-label="Documents">
-      <table>
-        <thead><tr><th scope="col">Name</th><th scope="col">Owner</th><th scope="col">Access</th><th scope="col">Size</th></tr></thead>
+      <table class="library-table">
+        <thead><tr><th scope="col">Name</th><th class="desktop-column" scope="col">Owner</th><th scope="col">Access</th><th class="desktop-column" scope="col">Size</th></tr></thead>
         <tbody>
           {% for doc in documents %}
             <tr>
               <td><a class="file-link" href="{{ url_for('documents.detail', doc_id=doc.id) }}">{{ doc.name }}</a>
-                <small>Revision {{ doc.revision }}</small></td>
-              <td>{{ doc.owner }}</td>
+                <small class="desktop-facts">Revision {{ doc.revision }}</small>
+                <small class="mobile-facts">Revision {{ doc.revision }} · {{ doc.owner }} · {{ doc.size|file_size }}</small></td>
+              <td class="desktop-column">{{ doc.owner }}</td>
               <td><span class="chip {{ doc.access }}">{{ doc.access|capitalize }}</span></td>
-              <td class="numeric">{{ doc.size|file_size }}</td>
+              <td class="numeric desktop-column">{{ doc.size|file_size }}</td>
             </tr>
           {% endfor %}
         </tbody>

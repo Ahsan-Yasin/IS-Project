@@ -8,9 +8,10 @@ from sdms import create_app
 from sdms.store import connect, transaction
 
 
-def test_vault(state):
+def make_test_vault(state):
     return create_app({
         "TESTING": True,
+        "SESSION_COOKIE_SECURE": False,
         "STATE_DIR": state,
         "MASTER_KEY": base64.urlsafe_b64encode(secrets.token_bytes(32)).decode("ascii"),
     })

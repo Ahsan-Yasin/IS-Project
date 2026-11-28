@@ -12,7 +12,7 @@ from pathlib import Path
 
 from sdms.auth import AUTH_COOKIE
 from sdms.store import connect, transaction, verify_audit, verify_events
-from tests.support import stage_invalid_ciphertext, test_vault
+from tests.support import make_test_vault, stage_invalid_ciphertext
 
 FIXTURE = Path(__file__).resolve().parents[1] / "demo" / "site-briefing.txt"
 REVISED = FIXTURE.with_name("revised-briefing.txt")
@@ -23,7 +23,7 @@ class VaultTests(unittest.TestCase):
         work = tempfile.TemporaryDirectory()
         self.addCleanup(work.cleanup)
         self.state = Path(work.name)
-        self.app = test_vault(self.state)
+        self.app = make_test_vault(self.state)
         self.audit_key = self.app.extensions["sdms_keys"].audit
         self.owner = self.account("demo_owner")
         self.document = self.upload(self.owner)

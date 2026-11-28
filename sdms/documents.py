@@ -31,7 +31,7 @@ def document_access(permission):
     def decorator(view):
         @signed_in
         @wraps(view)
-        def wrapped(db, doc_id):
+        def wrapped(db, doc_id, **path_values):
             from . import error_page
 
             document_id = str(doc_id)
@@ -42,7 +42,7 @@ def document_access(permission):
             if permission not in PERMISSIONS[document["access"]]:
                 event(db, "access", document_id, "denied", f"{permission}/role_required")
                 return error_page(403, "Permission required", "Your document access level does not allow this action.")
-            return view(db, document)
+            return view(db, document, **path_values)
 
         return wrapped
 
@@ -114,7 +114,7 @@ def authenticated_content(db, doc, action):
         return None
     try:
         content = open_document(blob, doc, keys().wrap)
-    except (InvalidTag, ValueError):
+    except (InvalidTag, TypeError, ValueError):
         event(db, action, doc["id"], "failed", "integrity_check_failed")
         return None
     event(db, action, doc["id"], detail=f"revision={doc['revision']}")

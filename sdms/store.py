@@ -172,13 +172,20 @@ def verify_events(rows, head, key):
     for row in rows:
         count += 1
         fields = [row[field] for field in AUDIT_FIELDS]
-        signature = mac(key, b"audit/event/v1/" + canonical(fields))
+        try:
+            signature = mac(key, b"audit/event/v1/" + canonical(fields))
+        except (TypeError, ValueError):
+            return False, count - 1
         if row["seq"] != count or row["previous_mac"] != previous:
             return False, count - 1
-        if not hmac.compare_digest(row["mac"], signature):
+        if not matching_mac(row["mac"], signature):
             return False, count - 1
         previous = signature
-    return count == head["seq"] and hmac.compare_digest(previous, head["mac"]), count
+    return head is not None and count == head["seq"] and matching_mac(head["mac"], previous), count
+
+
+def matching_mac(value, expected):
+    return isinstance(value, str) and hmac.compare_digest(value.encode("utf-8"), expected.encode("ascii"))
 
 
 def verify_audit(db, key):
