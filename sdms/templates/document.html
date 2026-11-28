@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}{{ doc.name }} · Document Vault{% endblock %}
+{% block body %}
+<div class="page-head">
+  <a class="back" href="{{ url_for('documents.library') }}">← Library</a>
+  <div class="document-heading"><h1>{{ doc.name }}</h1><span class="chip {{ doc.access }}">{{ doc.access|capitalize }}</span></div>
+  <p>Owned by {{ doc.owner }} · {{ doc.size|file_size }} · Revision {{ doc.revision }}</p>
+</div>
+{% if integrity == 'success' %}<p class="notice success" role="status">Integrity verified for revision {{ doc.revision }}.</p>{% endif %}
+{% if integrity == 'failure' %}<p class="notice danger" role="alert">Integrity check failed. The stored file could not be authenticated.</p>{% endif %}
+<div class="document-layout">
+  <section class="panel stack" aria-labelledby="file-heading">
+    <h2 id="file-heading">File details</h2>
+    <dl class="details">
+      <div><dt>Uploaded</dt><dd>{{ doc.created_at|utc_date }}</dd></div>
+      <div><dt>Last updated</dt><dd>{{ doc.updated_at|utc_date }}</dd></div>
+      <div><dt>Storage protection</dt><dd>AES-256-GCM</dd></div>
+    </dl>
+    <div class="actions">
+      <a class="button primary" href="{{ url_for('documents.download', doc_id=doc.id) }}">Download</a>
+      <form method="post" action="{{ url_for('documents.verify', doc_id=doc.id) }}">
+        <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+        <button class="button" type="submit">Verify integrity</button>
+      </form>
+    </div>
+    {% if doc.access in ('owner', 'editor') %}
+      <div class="subsection stack">
+        <h3>Replace file</h3>
+        <p class="muted">Upload a new revision. Existing access grants apply to the new file.</p>
+        <form class="stack" method="post" action="{{ url_for('documents.replace', doc_id=doc.id) }}" enctype="multipart/form-data">
+          <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+          <label for="replacement">Replacement file</label>
+          <input id="replacement" name="document" type="file" required>
+          <button class="button" type="submit">Replace file</button>
+        </form>
+      </div>
+    {% endif %}
+  </section>
+  {% if doc.access == 'owner' %}
+    <div class="stack">
+      <section class="panel stack" aria-labelledby="sharing-heading">
+        <h2 id="sharing-heading">Manage access</h2>
+        <form class="stack" method="post" action="{{ url_for('documents.share', doc_id=doc.id) }}">
+          <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+          <label for="recipient">Recipient username</label>
+          <input id="recipient" name="username" maxlength="32" required>
+          <div class="field-pair">
+            <div class="stack"><label for="role">Role</label><select id="role" name="role"><option value="viewer">Viewer</option><option value="editor">Editor</option></select></div>
+            <div class="stack"><label for="expiry">Expires after</label><select id="expiry" name="expiry"><option value="never">No expiry</option><option value="hour">1 hour</option><option value="day">1 day</option><option value="week">7 days</option></select></div>
+          </div>
+          <button class="button" type="submit">Grant access</button>
+        </form>
+        {% if grants %}
+          <ul class="grants">
+          {% for grant in grants %}
+            <li>
+              <div><strong>{{ grant.username }}</strong>
+                <small>{{ grant.role|capitalize }} · {% if not grant.enabled %}Account disabled{% elif grant.expires_at and grant.expires_at <= now %}Expired{% elif grant.expires_at %}{{ grant.expires_at|utc_date }}{% else %}No expiry{% endif %}</small></div>
+              <form method="post" action="{{ url_for('documents.revoke', doc_id=doc.id, user_id=grant.id) }}">
+                <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+                <button class="button compact" type="submit" aria-label="Revoke access for {{ grant.username }}">Revoke</button>
+              </form>
+            </li>
+          {% endfor %}
+          </ul>
+        {% endif %}
+      </section>
+      <section class="panel stack" aria-labelledby="delete-heading">
+        <h2 id="delete-heading">Delete document</h2>
+        <form class="stack" method="post" action="{{ url_for('documents.delete', doc_id=doc.id) }}">
+          <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+          <label class="check"><input type="checkbox" name="confirm" value="yes" required> Remove this file and its access grants</label>
+          <button class="button destructive" type="submit">Delete document</button>
+        </form>
+      </section>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,5 @@
+Synthetic document for the CS3002 Secure Document Management System demo.
+
+Facility briefing, revision 2
+The practice session now begins at 11:00. Use the same test room.
+This document contains fictional information and no credentials or personal data.

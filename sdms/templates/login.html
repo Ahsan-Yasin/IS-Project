@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Create account' if registration else 'Sign in' }} · Document Vault{% endblock %}
+{% block body %}
+<div class="auth-layout">
+  <div class="auth-intro">
+    <h1>{{ 'Create an account' if registration else 'Sign in to your vault' }}</h1>
+    <p>Open your encrypted documents and manage who can access them.</p>
+  </div>
+  <form class="panel stack" method="post">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <label for="username">Username</label>
+    <input id="username" name="username" autocomplete="username" maxlength="32" required
+           {% if registration %}pattern="[a-z0-9_]{3,32}" aria-describedby="username-hint"{% endif %}>
+    {% if registration %}<small id="username-hint">3–32 lowercase letters, digits, or underscores.</small>{% endif %}
+    <label for="password">Password</label>
+    <input id="password" name="password" type="password" autocomplete="{{ 'new-password' if registration else 'current-password' }}"
+           maxlength="128" {% if registration %}minlength="12" aria-describedby="password-hint"{% endif %} required>
+    {% if registration %}<small id="password-hint">At least 12 characters.</small>{% endif %}
+    <button class="button primary" type="submit">{{ 'Create account' if registration else 'Sign in' }}</button>
+    {% if registration %}
+      <a href="{{ url_for('auth.login') }}">Already have an account? Sign in</a>
+    {% else %}
+      <a href="{{ url_for('auth.register') }}">Create an account</a>
+    {% endif %}
+  </form>
+</div>
+{% endblock %}

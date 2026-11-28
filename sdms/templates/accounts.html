@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Accounts · Document Vault{% endblock %}
+{% block body %}
+<div class="page-head">
+  <h1>Accounts</h1>
+  <p>Disabling a member account ends its active sessions.</p>
+</div>
+<section class="panel table-panel" aria-labelledby="accounts-heading">
+  <div class="panel-head"><h2 id="accounts-heading">Registered accounts</h2></div>
+  <div class="table-scroll" tabindex="0" aria-label="Registered accounts">
+    <table>
+      <thead><tr><th scope="col">Username</th><th scope="col">Role</th><th scope="col">Status</th><th scope="col">Action</th></tr></thead>
+      <tbody>
+      {% for user in users %}
+      <tr>
+        <td>{{ user.username }}</td><td>{{ user.role|capitalize }}</td>
+        <td><span class="chip {{ 'ok' if user.enabled else 'denied' }}">{{ 'Enabled' if user.enabled else 'Disabled' }}</span></td>
+        <td>
+          {% if user.role == 'member' %}
+            <form method="post" action="{{ url_for('auth.account_status', user_id=user.id) }}">
+              <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+              <button class="button compact" name="status" value="{{ 'disable' if user.enabled else 'enable' }}">{{ 'Disable' if user.enabled else 'Enable' }}</button>
+            </form>
+          {% else %}—{% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

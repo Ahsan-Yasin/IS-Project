@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Audit log · Document Vault{% endblock %}
+{% block body %}
+<div class="page-head">
+  <h1>Audit log</h1>
+  <p>Security events for sign-ins, file activity, and access changes.</p>
+</div>
+{% if valid %}
+  <p class="notice success" role="status">Audit chain verified · {{ count }} signed {{ 'record' if count == 1 else 'records' }}</p>
+{% else %}
+  <p class="notice danger" role="alert">Audit chain verification failed after {{ count }} valid records. Treat this log as unreliable.</p>
+{% endif %}
+<section class="panel table-panel" aria-labelledby="events-heading">
+  <div class="panel-head"><h2 id="events-heading">Recent events</h2><span class="muted">Latest {{ events|length }}</span></div>
+  <div class="table-scroll" tabindex="0" aria-label="Recent audit events">
+    <table>
+      <thead><tr><th scope="col">No.</th><th scope="col">Time (UTC)</th><th scope="col">Account</th><th scope="col">Action</th><th scope="col">Result</th><th scope="col">Document ID</th><th scope="col">Detail</th></tr></thead>
+      <tbody>
+      {% for event in events %}
+      <tr>
+        <td class="numeric">{{ event.seq }}</td><td class="numeric">{{ event.occurred_at[:19]|replace('T', ' ') }}</td>
+        <td>{{ event.username or '—' }}</td><td>{{ event.action|replace('_', ' ') }}</td>
+        <td><span class="chip {{ event.outcome }}">{{ event.outcome|capitalize }}</span></td>
+        <td class="numeric" title="{{ event.document_id or '' }}">{{ event.document_id[:12] if event.document_id else '—' }}</td>
+        <td>{{ event.detail or '—' }}</td>
+      </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

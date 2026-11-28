@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Library · Document Vault{% endblock %}
+{% block body %}
+<div class="page-head">
+  <h1>Document library</h1>
+  <p>Files you own and files shared with you.</p>
+</div>
+<div class="library-layout">
+  <section class="panel table-panel" aria-labelledby="documents-heading">
+    <div class="panel-head">
+      <h2 id="documents-heading">Your documents</h2>
+      <span class="muted">{{ documents|length }} {{ 'file' if documents|length == 1 else 'files' }}</span>
+    </div>
+    {% if documents %}
+    <div class="table-scroll" tabindex="0" aria-label="Documents">
+      <table>
+        <thead><tr><th scope="col">Name</th><th scope="col">Owner</th><th scope="col">Access</th><th scope="col">Size</th></tr></thead>
+        <tbody>
+          {% for doc in documents %}
+            <tr>
+              <td><a class="file-link" href="{{ url_for('documents.detail', doc_id=doc.id) }}">{{ doc.name }}</a>
+                <small>Revision {{ doc.revision }}</small></td>
+              <td>{{ doc.owner }}</td>
+              <td><span class="chip {{ doc.access }}">{{ doc.access|capitalize }}</span></td>
+              <td class="numeric">{{ doc.size|file_size }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+      <div class="empty"><strong>No documents yet</strong><p>Upload a file here or ask its owner to share it with you.</p></div>
+    {% endif %}
+  </section>
+  <section class="panel stack" aria-labelledby="upload-heading">
+    <h2 id="upload-heading">Upload a document</h2>
+    <p class="muted">The vault encrypts your file before it writes it to storage.</p>
+    <form class="stack" method="post" action="{{ url_for('documents.upload') }}" enctype="multipart/form-data">
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      <label for="document">File</label>
+      <input id="document" type="file" name="document" aria-describedby="size-limit" required>
+      <small id="size-limit">Maximum size 5 MiB.</small>
+      <button class="button primary" type="submit">Upload document</button>
+    </form>
+  </section>
+</div>
+{% endblock %}

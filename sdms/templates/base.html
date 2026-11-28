@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Document Vault{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='vault.css') }}">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="masthead">
+    <div class="shell bar">
+      <a class="brand" href="{{ url_for('documents.library') }}"><span class="mark" aria-hidden="true"></span>Document Vault</a>
+      {% if g.user %}
+        <nav aria-label="Main menu">
+          <a href="{{ url_for('documents.library') }}" {% if request.blueprint == 'documents' %}aria-current="page"{% endif %}>Library</a>
+          {% if g.user.role == 'admin' %}
+            <a href="{{ url_for('auth.audit') }}" {% if request.endpoint == 'auth.audit' %}aria-current="page"{% endif %}>Audit log</a>
+            <a href="{{ url_for('auth.accounts') }}" {% if request.endpoint == 'auth.accounts' %}aria-current="page"{% endif %}>Accounts</a>
+          {% endif %}
+        </nav>
+        <div class="identity">
+          <span>{{ g.user.username }}</span>
+          <form method="post" action="{{ url_for('auth.logout') }}">
+            <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+            <button class="signout" type="submit">Sign out</button>
+          </form>
+        </div>
+      {% endif %}
+    </div>
+  </header>
+  <main class="shell content" id="main">
+    {% for category, message in get_flashed_messages(with_categories=true) %}
+      <p class="notice {{ category }}" role="status">{{ message }}</p>
+    {% endfor %}
+    {% if error %}<p class="notice danger" role="alert">{{ error }}</p>{% endif %}
+    {% block body %}{% endblock %}
+  </main>
+</body>
+</html>
